@@ -1,0 +1,47 @@
+<div class="container mt-5 fade-in">
+  <div class="row justify-content-center">
+    <div class="col-md-7 border-0 mt-5">
+      
+      <!-- Cargando -->
+      <div *ngIf="cargando" class="text-center py-5">
+        <div class="spinner-border text-info" style="width: 3rem; height: 3rem;" role="status">
+          <span class="visually-hidden">Validando...</span>
+        </div>
+        <h4 class="mt-3 text-muted">Validando Licencia en el Sistema Central...</h4>
+      </div>
+
+      <!-- Resultado Válido -->
+      <div *ngIf="!cargando && esValido" class="card shadow-lg border-0 bg-dark text-white rounded-4 overflow-hidden mb-4">
+        <div class="bg-success py-4 text-center">
+          <i class="bi bi-check-circle-fill display-1 text-white"></i>
+          <h2 class="fw-bold mt-2 mb-0">DOCUMENTO VÁLIDO</h2>
+        </div>
+        <div class="card-body p-5">
+          <h5 class="text-info fw-bold mb-3">Detalles de Validación Pública:</h5>
+          <p class="fs-5">{{ resultado }}</p>
+          <hr class="border-secondary my-4">
+          <p class="small text-muted mb-0"><i class="bi bi-shield-check"></i> Este documento ha sido validado criptográficamente contra el registro del sistema de la Municipalidad.</p>
+        </div>
+      </div>
+
+      <!-- Resultado Inválido -->
+      <div *ngIf="!cargando && !esValido" class="card shadow-lg border-0 bg-dark text-white rounded-4 overflow-hidden mb-4">
+        <div class="bg-danger py-4 text-center">
+          <i class="bi bi-x-circle-fill display-1 text-white"></i>
+          <h2 class="fw-bold mt-2 mb-0">DOCUMENTO INVÁLIDO</h2>
+        </div>
+        <div class="card-body p-5 text-center">
+          <h4 class="fw-bold mb-3">El código escaneado no corresponde a una licencia activa</h4>
+          <p class="fs-5 text-danger">{{ resultado }}</p>
+          <hr class="border-secondary my-4">
+          <p class="small text-muted mb-0"><i class="bi bi-shield-x"></i> Si considera que es un error, por favor comuníquese con mesa de partes de la Municipalidad.</p>
+        </div>
+      </div>
+
+      <div class="text-center" *ngIf="!cargando">
+        <a routerLink="/login" class="btn btn-outline-info rounded-pill px-4">Ir a la página principal</a>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+<nav *ngIf="estaAutenticado()" class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
   <div class="container">
     <a class="navbar-brand fw-bold" href="#">
       <i class="bi bi-shield-check me-2"></i> SIS-LICENCIAS
@@ -12,7 +12,7 @@
           <a class="nav-link active" href="/tramites">Bandeja de Trámites</a>
         </li>
         <li class="nav-item">
-          <button class="btn btn-outline-light btn-sm ms-3 mt-1">Cerrar Sesión</button>
+          <button (click)="logout()" class="btn btn-outline-light btn-sm ms-3 mt-1">Cerrar Sesión</button>
         </li>
       </ul>
     </div>

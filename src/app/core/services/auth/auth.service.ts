@@ -12,7 +12,6 @@ export class AuthService {
 
   constructor(private http: HttpClient) { }
 
-  // AQUÍ ESTÁ EL MÉTODO QUE TYPESCRIPT NO ENCUENTRA
   login(credenciales: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/login`, credenciales).pipe(
       tap(response => {
@@ -23,6 +22,10 @@ export class AuthService {
         }
       })
     );
+  }
+
+  registrar(usuario: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/register`, usuario);
   }
 
   logout() {

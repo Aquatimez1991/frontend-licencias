@@ -13,6 +13,10 @@ export class BandejaComponent implements OnInit {
   
   tramites: any[] = [];
   rolUsuario: string = ''; // Guardará si es ROLE_ADMINISTRADO o ROLE_EVALUADOR
+  
+  // Variables para el modal propio
+  mostrarModal = false;
+  tipoTramiteSeleccionado = 1; // Por defecto
 
   constructor(private tramiteService: TramiteService) {}
 
@@ -29,8 +33,16 @@ export class BandejaComponent implements OnInit {
     });
   }
 
+  abrirModalTramite() {
+    this.mostrarModal = true;
+  }
+
+  cerrarModalTramite() {
+    this.mostrarModal = false;
+  }
+
   // CUS02: Crear Nuevo Trámite
-crearNuevoTramite() {
+  crearNuevoTramite() {
     // Recuperamos el ID del usuario logueado desde el localStorage (que guardamos en el login)
     const tokenParts = localStorage.getItem('token')?.split('-');
     const usuarioId = tokenParts ? tokenParts[tokenParts.length - 1] : null;
@@ -39,12 +51,13 @@ crearNuevoTramite() {
 
     const nuevoTramite = {
       administrado: { id: parseInt(usuarioId) }, // El ID real del que inició sesión
-      tipoTramite: { id: 1 } // Por ahora el 1, luego lo haremos con un Modal de selección
+      tipoTramite: { id: this.tipoTramiteSeleccionado } // Basado en la selección
     };
 
     this.tramiteService.registrarTramite(nuevoTramite).subscribe({
       next: () => {
         alert('Trámite registrado con éxito');
+        this.cerrarModalTramite();
         this.cargarTramites();
       }
     });

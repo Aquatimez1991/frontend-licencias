@@ -33,6 +33,12 @@ export class TramiteService {
     });
   }
 
+  // CUS: Validar Licencia Pública
+  validarLicencia(numeroLicencia: string): Observable<string> {
+    // Expected to return clean text from backend, so responseType: text
+    return this.http.get(`${this.apiUrl}/validar/${numeroLicencia}`, { responseType: 'text' });
+  }
+
   // Añade este método debajo de los que ya tienes
   registrarTramite(tramite: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/tramites`, tramite);

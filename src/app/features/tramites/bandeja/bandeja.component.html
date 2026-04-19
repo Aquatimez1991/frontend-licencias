@@ -1,55 +1,54 @@
-<div class="container mt-4">
+<div class="container mt-4 fade-in">
   
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold"><i class="bi bi-inboxes"></i> Bandeja de Trámites</h2>
-    <button *ngIf="rolUsuario === 'ROLE_ADMINISTRADO'" (click)="crearNuevoTramite()" class="btn btn-dark">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-inboxes text-info"></i> Bandeja de Trámites</h2>
+    <button *ngIf="rolUsuario === 'ROLE_ADMINISTRADO'" (click)="abrirModalTramite()" class="btn btn-primary shadow-sm">
       <i class="bi bi-plus-circle"></i> Nuevo Trámite
     </button>
   </div>
 
-  <div class="card shadow-sm border-0 rounded-lg">
+  <div class="card shadow-lg border-0 rounded-lg">
     <div class="card-body p-0">
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
           <thead class="table-dark">
             <tr>
-              <th>Expediente</th>
+              <th class="ps-3">Expediente</th>
               <th>Fecha Registro</th>
               <th>Administrado</th>
               <th>Tipo de Trámite</th>
               <th>Estado</th>
-              <th class="text-center">Acciones</th>
+              <th class="text-center pe-3">Acciones</th>
             </tr>
           </thead>
-<tbody>
+          <tbody>
             <tr *ngFor="let t of tramites">
-              <td class="fw-bold text-secondary">{{ t.numeroExpediente }}</td>
+              <td class="fw-bold text-info ps-3">{{ t.numeroExpediente }}</td>
               <td>{{ t.fechaRegistro | date:'short' }}</td>
               <td>{{ t.administrado?.nombreCompleto }}</td>
               <td>{{ t.tipoTramite?.denominacion }}</td>
               <td>
-                <span class="badge {{ obtenerClaseEstado(t.estadoActual) }}">{{ t.estadoActual }}</span>
+                <span class="badge {{ obtenerClaseEstado(t.estadoActual) }} py-2 px-3 rounded-pill">{{ t.estadoActual }}</span>
               </td>
-<td class="text-center">
-                <button class="btn btn-sm btn-outline-secondary me-1" title="Ver Detalle">
-                  <i class="bi bi-eye"></i>
+              <td class="text-center pe-3">
+                <button *ngIf="t.estadoActual === 'PENDIENTE' && rolUsuario === 'ROLE_EVALUADOR'" (click)="evaluar(t.id, 'APROBAR')" class="btn btn-sm btn-outline-success me-1 my-1" title="Aprobar">
+                  <i class="bi bi-check-circle-fill"></i> Aprobar
                 </button>
-                
-                <button *ngIf="t.estadoActual === 'PENDIENTE' && rolUsuario === 'ROLE_EVALUADOR'" (click)="evaluar(t.id, 'APROBAR')" class="btn btn-sm btn-outline-success me-1" title="Aprobar">
-                  <i class="bi bi-check2-square"></i>
-                </button>
-                <button *ngIf="t.estadoActual === 'PENDIENTE' && rolUsuario === 'ROLE_EVALUADOR'" (click)="evaluar(t.id, 'RECHAZAR')" class="btn btn-sm btn-outline-danger me-1" title="Rechazar">
-                  <i class="bi bi-x-square"></i>
+                <button *ngIf="t.estadoActual === 'PENDIENTE' && rolUsuario === 'ROLE_EVALUADOR'" (click)="evaluar(t.id, 'RECHAZAR')" class="btn btn-sm btn-outline-danger me-1 my-1" title="Rechazar">
+                  <i class="bi bi-x-circle-fill"></i> Rechazar
                 </button>
 
-                <button *ngIf="t.estadoActual === 'APROBADO' && rolUsuario === 'ROLE_EVALUADOR'" (click)="emitir(t.id)" class="btn btn-sm btn-outline-primary me-1" title="Emitir Licencia">
-                  <i class="bi bi-award"></i>
+                <button *ngIf="t.estadoActual === 'APROBADO' && rolUsuario === 'ROLE_EVALUADOR'" (click)="emitir(t.id)" class="btn btn-sm btn-primary me-1 my-1 fw-bold" title="Emitir Licencia">
+                  <i class="bi bi-award"></i> Emitir
                 </button>
 
-                <button *ngIf="t.estadoActual === 'EMITIDO'" (click)="descargar(t.licencia?.id, t.licencia?.numeroLicencia)" class="btn btn-sm btn-outline-danger" title="Descargar PDF">
-                  <i class="bi bi-file-earmark-pdf"></i>
+                <button *ngIf="t.estadoActual === 'EMITIDO'" (click)="descargar(t.licencia?.id, t.licencia?.numeroLicencia)" class="btn btn-sm btn-outline-danger my-1" title="Descargar PDF">
+                  <i class="bi bi-file-earmark-pdf-fill"></i> Descargar PDF
                 </button>
               </td>
+            </tr>
+            <tr *ngIf="tramites.length === 0">
+              <td colspan="6" class="text-center py-4 text-muted">Aún no hay trámites registrados.</td>
             </tr>
           </tbody>
         </table>
@@ -57,4 +56,31 @@
     </div>
   </div>
 
+</div>
+
+<!-- Modal Personalizado Angular (sin JS de Bootstrap) -->
+<div *ngIf="mostrarModal" class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.6); backdrop-filter: blur(4px);">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-white border-secondary shadow-lg slide-in">
+      <div class="modal-header border-bottom border-secondary">
+        <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-plus"></i> Seleccionar Tipo de Trámite</h5>
+        <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="cerrarModalTramite()"></button>
+      </div>
+      <div class="modal-body">
+        <label for="tipoTramite" class="form-label text-muted">Elija el trámite que desea solicitar al municipio:</label>
+        <select class="form-select bg-dark text-white border-secondary mb-3" id="tipoTramite" [(ngModel)]="tipoTramiteSeleccionado">
+          <option [ngValue]="1">Licencia de Funcionamiento Definitiva (15 días)</option>
+          <option [ngValue]="2">Licencia de Funcionamiento Temporal (7 días)</option>
+          <option [ngValue]="3">Autorización de Anuncios Publicitarios (5 días)</option>
+        </select>
+        <div class="alert alert-info py-2 small mb-0">
+          <i class="bi bi-info-circle"></i> Al generar la solicitud usted declara que la información es verídica.
+        </div>
+      </div>
+      <div class="modal-footer border-top border-secondary">
+        <button type="button" class="btn btn-outline-light" (click)="cerrarModalTramite()">Cancelar</button>
+        <button type="button" class="btn btn-primary fw-bold" (click)="crearNuevoTramite()">Crear Trámite</button>
+      </div>
+    </div>
+  </div>
 </div>
