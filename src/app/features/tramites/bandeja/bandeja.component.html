@@ -1,0 +1,60 @@
+<div class="container mt-4">
+  
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-inboxes"></i> Bandeja de Trámites</h2>
+    <button *ngIf="rolUsuario === 'ROLE_ADMINISTRADO'" (click)="crearNuevoTramite()" class="btn btn-dark">
+      <i class="bi bi-plus-circle"></i> Nuevo Trámite
+    </button>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-lg">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>Expediente</th>
+              <th>Fecha Registro</th>
+              <th>Administrado</th>
+              <th>Tipo de Trámite</th>
+              <th>Estado</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+<tbody>
+            <tr *ngFor="let t of tramites">
+              <td class="fw-bold text-secondary">{{ t.numeroExpediente }}</td>
+              <td>{{ t.fechaRegistro | date:'short' }}</td>
+              <td>{{ t.administrado?.nombreCompleto }}</td>
+              <td>{{ t.tipoTramite?.denominacion }}</td>
+              <td>
+                <span class="badge {{ obtenerClaseEstado(t.estadoActual) }}">{{ t.estadoActual }}</span>
+              </td>
+<td class="text-center">
+                <button class="btn btn-sm btn-outline-secondary me-1" title="Ver Detalle">
+                  <i class="bi bi-eye"></i>
+                </button>
+                
+                <button *ngIf="t.estadoActual === 'PENDIENTE' && rolUsuario === 'ROLE_EVALUADOR'" (click)="evaluar(t.id, 'APROBAR')" class="btn btn-sm btn-outline-success me-1" title="Aprobar">
+                  <i class="bi bi-check2-square"></i>
+                </button>
+                <button *ngIf="t.estadoActual === 'PENDIENTE' && rolUsuario === 'ROLE_EVALUADOR'" (click)="evaluar(t.id, 'RECHAZAR')" class="btn btn-sm btn-outline-danger me-1" title="Rechazar">
+                  <i class="bi bi-x-square"></i>
+                </button>
+
+                <button *ngIf="t.estadoActual === 'APROBADO' && rolUsuario === 'ROLE_EVALUADOR'" (click)="emitir(t.id)" class="btn btn-sm btn-outline-primary me-1" title="Emitir Licencia">
+                  <i class="bi bi-award"></i>
+                </button>
+
+                <button *ngIf="t.estadoActual === 'EMITIDO'" (click)="descargar(t.licencia?.id, t.licencia?.numeroLicencia)" class="btn btn-sm btn-outline-danger" title="Descargar PDF">
+                  <i class="bi bi-file-earmark-pdf"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
